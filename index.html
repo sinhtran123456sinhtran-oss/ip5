@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pocket Arcade">
+    <title>Pocket Arcade 13-in-1 (iPhone 5)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0d1117;
+            color: #e6edf3;
+            font-family: "Courier New", Courier, monospace;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 320px;
+            height: 100%;
+            max-height: 568px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background-color: #0d1117;
+            border-left: 1px solid #21262d;
+            border-right: 1px solid #21262d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Enhanced neon arcade skin: lightweight CSS, no external assets */
+        body { background: radial-gradient(ellipse at 50% 0%, #172554 0%, #0d1117 58%); }
+        #app {
+            background: linear-gradient(160deg, rgba(20,30,55,.98), #080d18 72%);
+            border-color: #263b63;
+            box-shadow: 0 0 28px rgba(56,189,248,.13);
+        }
+        #top-bar {
+            background: linear-gradient(90deg, #101a32, #182744, #101a32);
+            border-bottom-color: #31517d;
+        }
+        #bar-title { color: #7dd3fc; text-shadow: 0 0 9px rgba(56,189,248,.55); }
+        .top-btn { border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+        .menu-banner {
+            border-color: #38bdf8;
+            background: linear-gradient(135deg, #172554, #111827 65%, #312e81);
+            box-shadow: inset 0 0 18px rgba(56,189,248,.10), 0 4px 16px rgba(0,0,0,.25);
+        }
+        .menu-banner h1 { color: #fde68a; text-shadow: 0 0 12px rgba(250,204,21,.35); }
+        .menu-grid { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; }
+        .game-card {
+            background: linear-gradient(145deg, #1b2b4b, #111827 72%);
+            border-radius: 11px;
+            box-shadow: 0 3px 0 #050914, inset 0 1px 0 rgba(255,255,255,.08);
+            padding: 8px 4px;
+        }
+        .game-card:active { filter: brightness(1.25); }
+        .card-icon { filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+        #game-canvas {
+            background: radial-gradient(ellipse at 50% 35%, #14213d, #050914 75%);
+            border: 2px solid #385783;
+            border-radius: 9px;
+            box-shadow: 0 0 15px rgba(56,189,248,.17), inset 0 0 12px rgba(56,189,248,.08);
+        }
+        .hud-box { background: linear-gradient(145deg, #1c2d4b, #111827); border-color: #344c70; }
+        .ctrl-btn {
+            background: linear-gradient(180deg, #304568, #1b2940);
+            border-color: #52709a;
+            border-radius: 9px;
+        }
+        .ctrl-btn.primary { background: linear-gradient(180deg, #2785ef, #1554b5); }
+        .ctrl-btn.accent { background: linear-gradient(180deg, #f5c84c, #b7791f); }
+        .game-card.pong { border-color: #22d3ee; }
+        .game-card.memory { border-color: #c084fc; }
+        .game-card.whack { border-color: #fb923c; }
+        .game-card.dodge { border-color: #f87171; }
+
+        /* Top Bar */
+        #top-bar {
+            height: 40px;
+            padding: 0 6px;
+            background-color: #161b22;
+            border-bottom: 2px solid #30363d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        #bar-left {
+            display: flex;
+            align-items: center;
+            min-width: 58px;
+        }
+
+        #bar-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #58a6ff;
+            letter-spacing: 1px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        #bar-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 58px;
+        }
+
+        .top-btn {
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 5px 7px;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+            background-color: #21262d;
+            color: #e6edf3;
+            cursor: pointer;
+        }
+
+        .top-btn:active {
+            background-color: #30363d;
+        }
+
+        #btn-menu {
+            background-color: #da3633;
+            border-color: #f85149;
+            color: #fff;
+            display: none;
+        }
+
+        #btn-sfx {
+            background-color: #238636;
+            border-color: #3fb950;
+            color: #fff;
+        }
+
+        #btn-sfx.muted {
+            background-color: #30363d;
+            border-color: #484f58;
+            color: #8b949e;
+        }
+
+        /* Views */
+        #view-menu {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 8px;
+            overflow: hidden;
+        }
+
+        .menu-banner {
+            text-align: center;
+            padding: 8px 6px;
+            margin-bottom: 10px;
+            border: 2px solid #58a6ff;
+            border-radius: 8px;
+            background-color: #161b22;
+        }
+
+        .menu-banner h1 {
+            font-size: 18px;
+            color: #f2cc60;
+            letter-spacing: 2px;
+        }
+
+        .menu-banner p {
+            font-size: 10px;
+            color: #8b949e;
+            margin-top: 2px;
+        }
+
+        .menu-grid {
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            flex: 1;
+            align-content: flex-start;
+        }
+
+        .game-card {
+            width: 48.5%;
+            background-color: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 4px;
+            margin-bottom: 8px;
+            text-align: center;
+            color: #e6edf3;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #010409;
+        }
+
+        .game-card:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #010409;
+        }
+
+        .game-card.tetris { border-color: #58a6ff; }
+        .game-card.breakout { border-color: #f778ba; }
+        .game-card.dino { border-color: #e3b341; }
+        .game-card.flappy { border-color: #39d353; }
+        .game-card.invaders { border-color: #bc8cff; }
+
+        .card-icon {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+
+        .card-name {
+            font-size: 13px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .card-sub {
+            font-size: 9px;
+            color: #8b949e;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .card-best {
+            display: inline-block;
+            margin-top: 5px;
+            font-size: 9px;
+            font-weight: bold;
+            color: #f2cc60;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+
+        .menu-footer {
+            text-align: center;
+            font-size: 9px;
+            color: #6e7681;
+            padding-top: 4px;
+        }
+
+        /* Game Area */
+        #view-game {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            padding: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #hud-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            flex-shrink: 0;
+        }
+
+        .hud-box {
+            flex: 1;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            padding: 3px 6px;
+            text-align: center;
+            margin: 0 2px;
+        }
+
+        .hud-label {
+            font-size: 8px;
+            color: #8b949e;
+            display: block;
+            letter-spacing: 1px;
+        }
+
+        .hud-val {
+            font-size: 13px;
+            font-weight: bold;
+            color: #f2cc60;
+            display: block;
+        }
+
+        #stage-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 0;
+        }
+
+        #game-canvas {
+            background-color: #010409;
+            border: 2px solid #30363d;
+            border-radius: 5px;
+            display: block;
+        }
+
+        #controls-area {
+            flex-shrink: 0;
+            padding-top: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ctrl-row {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .ctrl-row.center {
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            color: #e6edf3;
+            background-color: #21262d;
+            border: 2px solid #484f58;
+            border-radius: 6px;
+            padding: 12px 4px;
+            flex: 1;
+            margin: 0 3px;
+            text-align: center;
+            box-shadow: 0 3px 0 #010409;
+            cursor: pointer;
+        }
+
+        .ctrl-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #010409;
+            background-color: #30363d;
+        }
+
+        .ctrl-btn.primary {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #fff;
+        }
+
+        .ctrl-btn.accent {
+            background-color: #d29922;
+            border-color: #f2cc60;
+            color: #0d1117;
+        }
+
+        .ctrl-btn.danger {
+            background-color: #da3633;
+            border-color: #f85149;
+            color: #fff;
+        }
+
+        .dpad-btn {
+            width: 68px;
+            flex: none;
+            padding: 10px 0;
+            font-size: 16px;
+            margin: 0 6px;
+        }
+
+        /* Game Over Overlay */
+        #gameover-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(13, 17, 23, 0.86);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 16px;
+        }
+
+        .go-box {
+            width: 240px;
+            background-color: #161b22;
+            border: 2px solid #f85149;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+        }
+
+        .go-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #f85149;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .go-stat {
+            font-size: 13px;
+            color: #c9d1d9;
+            margin: 5px 0;
+        }
+
+        .go-stat span {
+            color: #f2cc60;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        #btn-play-again {
+            margin-top: 14px;
+            width: 100%;
+            padding: 12px 0;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            background-color: #238636;
+            border: 2px solid #3fb950;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0d1117;
+        }
+
+        #btn-play-again:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0d1117;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="top-bar">
+        <div id="bar-left">
+            <button id="btn-menu" class="top-btn" type="button">MENU</button>
+        </div>
+        <div id="bar-title">POCKET ARCADE</div>
+        <div id="bar-right">
+            <button id="btn-sfx" class="top-btn" type="button">SFX: ON</button>
+        </div>
+    </div>
+
+    <!-- Home Menu -->
+    <div id="view-menu">
+        <div class="menu-banner">
+            <h1>17-IN-1 POCKET ARCADE</h1>
+            <p>IPHONE 5 &bull; 8-BIT EDITION</p>
+        </div>
+
+        <div class="menu-grid">
+            <button class="game-card tetris" data-game="tetris" type="button">
+                <span class="card-icon">&#129521;</span>
+                <span class="card-name">TETRIS</span>
+                <span class="card-sub">X&#7871;p g&#7841;ch</span>
+                <span class="card-best" id="best-tetris">BEST: 0</span>
+            </button>
+
+            <button class="game-card breakout" data-game="breakout" type="button">
+                <span class="card-icon">&#127955;</span>
+                <span class="card-name">BREAKOUT</span>
+                <span class="card-sub">&#272;&#7853;p g&#7841;ch</span>
+                <span class="card-best" id="best-breakout">BEST: 0</span>
+            </button>
+
+            <button class="game-card snake" data-game="snake" type="button">
+                <span class="card-icon">&#128013;</span>
+                <span class="card-name">SNAKE</span>
+                <span class="card-sub">R&#7855;n s&#259;n m&#7891;i</span>
+                <span class="card-best" id="best-snake">BEST: 0</span>
+            </button>
+
+<button class="game-card dino" data-game="dino" type="button">
+                <span class="card-icon">&#129430;</span>
+                <span class="card-name">DINO</span>
+                <span class="card-sub">Kh&#7911;ng long</span>
+                <span class="card-best" id="best-dino">BEST: 0</span>
+            </button>
+
+            <button class="game-card flappy" data-game="flappy" type="button">
+                <span class="card-icon">&#128038;</span>
+                <span class="card-name">FLAPPY</span>
+                <span class="card-sub">Chim bay</span>
+                <span class="card-best" id="best-flappy">BEST: 0</span>
+            </button>
+
+            <button class="game-card invaders" data-game="invaders" type="button">
+                <span class="card-icon">&#128126;</span>
+                <span class="card-name">INVADERS</span>
+                <span class="card-sub">B&#7855;n ru&#7891;i</span>
+                <span class="card-best" id="best-invaders">BEST: 0</span>
+            </button>
+
+            <button class="game-card pong" data-game="pong" type="button">
+                <span class="card-icon">&#127955;</span>
+                <span class="card-name">PONG DUEL</span>
+                <span class="card-sub">Đánh bóng phản xạ</span>
+                <span class="card-best" id="best-pong">BEST: 0</span>
+            </button>
+            <button class="game-card memory" data-game="memory" type="button">
+                <span class="card-icon">&#129513;</span>
+                <span class="card-name">MEMORY</span>
+                <span class="card-sub">Lật thẻ tìm cặp</span>
+                <span class="card-best" id="best-memory">BEST: 0</span>
+            </button>
+<button class="game-card dodge" data-game="dodge" type="button">
+                <span class="card-icon">&#9889;</span>
+                <span class="card-name">DODGE</span>
+                <span class="card-sub">Né thiên thạch</span>
+                <span class="card-best" id="best-dodge">BEST: 0</span>
+            </button>
+<button class="game-card" style="border-color:#fbbf24" data-game="2048" type="button">
+                <span class="card-icon">🔢</span>
+                <span class="card-name">2048</span>
+                <span class="card-sub">Vuốt ghép số</span>
+                <span class="card-best" id="best-2048">BEST: 0</span>
+            </button>
+            <button class="game-card" style="border-color:#38bdf8" data-game="catch" type="button">
+                <span class="card-icon">⭐</span>
+                <span class="card-name">STAR CATCH</span>
+                <span class="card-sub">Hứng sao trong 30 giây</span>
+                <span class="card-best" id="best-catch">BEST: 0</span>
+            </button>
+            <button class="game-card" style="border-color:#60a5fa" data-game="space" type="button">
+                <span class="card-icon">🚀</span><span class="card-name">SPACE IMPACT</span>
+                <span class="card-sub">Lái tàu bắn quái vật</span><span class="card-best" id="best-space">BEST: 0</span>
+            </button>
+            <button class="game-card" style="border-color:#fb923c" data-game="racer" type="button">
+                <span class="card-icon">🏎️</span><span class="card-name">ROAD FIGHTER</span>
+                <span class="card-sub">Lái xe né chướng ngại</span><span class="card-best" id="best-racer">BEST: 0</span>
+            </button>
+            <button class="game-card" style="border-color:#a3e635" data-game="mines" type="button">
+                <span class="card-icon">💣</span><span class="card-name">MINESWEEPER</span>
+                <span class="card-sub">Dò mìn cổ điển</span><span class="card-best" id="best-mines">BEST: 0</span>
+            </button>
+            <button class="game-card" style="border-color:#c084fc" data-game="ttt" type="button">
+                <span class="card-icon">❎</span><span class="card-name">TIC TAC TOE</span>
+                <span class="card-sub">Đấu với máy</span><span class="card-best" id="best-ttt">BEST: 0</span>
+            </button>
+<button class="game-card" style="border-color:#facc15" data-game="pacman" type="button"><span class="card-icon">🟡</span><span class="card-name">PAC-MAN</span><span class="card-sub">Ăn chấm né ma</span><span class="card-best" id="best-pacman">BEST: 0</span></button>
+<button class="game-card" style="border-color:#a3e635" data-game="doodle" type="button"><span class="card-icon">🦘</span><span class="card-name">DOODLE JUMP</span><span class="card-sub">Nhảy lên thật cao</span><span class="card-best" id="best-doodle">BEST: 0</span></button>
+        </div>
+
+        <div class="menu-footer">17 MINI GAMES • Add to Home Screen • Offline
+</div>
+    </div>
+
+    <!-- Active Game View -->
+    <div id="view-game">
+        <div id="hud-row">
+            <div class="hud-box">
+                <span class="hud-label">SCORE</span>
+                <span class="hud-val" id="hud-score">0</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">BEST</span>
+                <span class="hud-val" id="hud-best">0</span>
+            </div>
+            <div class="hud-box" id="hud-extra-box">
+                <span class="hud-label" id="hud-extra-label">LVL</span>
+                <span class="hud-val" id="hud-extra-val">1</span>
+            </div>
+        </div>
+
+        <div id="stage-wrap">
+            <canvas id="game-canvas" width="280" height="320"></canvas>
+        </div>
+
+        <div id="controls-area"></div>
+
+        <div id="gameover-overlay">
+            <div class="go-box">
+                <div class="go-title" id="go-title">GAME OVER</div>
+                <div class="go-stat">SCORE: <span id="go-score">0</span></div>
+                <div class="go-stat">BEST: <span id="go-best">0</span></div>
+                <button id="btn-play-again" type="button">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    /* ============================
+     * SAFE LOCALSTORAGE HELPERS
+     * ============================ */
+    function loadScore(key) {
+        try {
+            var v = window.localStorage.getItem('pa5_' + key);
+            if (v !== null) {
+                var n = parseInt(v, 10);
+                return isNaN(n) ? 0 : n;
+            }
+        } catch (e) {}
+        return 0;
+    }
+
+    function saveScore(key, val) {
+        try {
+            window.localStorage.setItem('pa5_' + key, String(val));
+        } catch (e) {}
+    }
+
+    /* ============================
+     * 8-BIT WEB AUDIO SFX HELPER
+     * ============================ */
+    var SFX = (function () {
+        var ctx = null;
+        var enabled = loadScore('sfx_off') === 0;
+        var unlocked = false;
+
+        function ensureCtx() {
+            if (!ctx) {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                    try {
+                        ctx = new AC();
+                    } catch (e) {
+                        ctx = null;
+                    }
+                }
+            }
+            return ctx;
+        }
+
+        function unlock() {
+            if (unlocked) return;
+            var ac = ensureCtx();
+            if (!ac) return;
+            try {
+                if (ac.state === 'suspended' && ac.resume) {
+                    ac.resume();
+                }
+                var buf = ac.createBuffer(1, 1, 22050);
+                var src = ac.createBufferSource();
+                src.buffer = buf;
+                src.connect(ac.destination);
+                if (src.start) {
+                    src.start(0);
+                } else if (src.noteOn) {
+                    src.noteOn(0);
+                }
+                unlocked = true;
+            } catch (e) {}
+        }
+
+        function beep(freq, endFreq, dur, type, vol, delay) {
+            if (!enabled) return;
+            var ac = ensureCtx();
+            if (!ac) return;
+            try {
+                if (ac.state === 'suspended' && ac.resume) {
+                    ac.resume();
+                }
+                var now = ac.currentTime + (delay || 0);
+                var osc = ac.createOscillator();
+                var gain = ac.createGain();
+                osc.type = type || 'square';
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq && endFreq !== freq) {
+                    osc.frequency.linearRampToValueAtTime(endFreq, now + dur);
+                }
+                gain.gain.setValueAtTime(vol || 0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(ac.destination);
+                osc.start(now);
+                osc.stop(now + dur);
+            } catch (e) {}
+        }
+
+        function updateBtn() {
+            var btn = document.getElementById('btn-sfx');
+            if (btn) {
+                btn.innerHTML = enabled ? 'SFX: ON' : 'SFX: OFF';
+                btn.className = enabled ? 'top-btn' : 'top-btn muted';
+            }
+        }
+
+        return {
+            unlock: unlock,
+            initUI: updateBtn,
+            toggle: function () {
+                unlock();
+                enabled = !enabled;
+                saveScore('sfx_off', enabled ? 0 : 1);
+                updateBtn();
+                if (enabled) {
+                    beep(660, 880, 0.06, 'square', 0.05, 0);
+                }
+            },
+            click: function () { beep(500, 620, 0.04, 'square', 0.04, 0); },
+            jump: function () { beep(280, 620, 0.1, 'square', 0.06, 0); },
+            eat: function () {
+                beep(540, 880, 0.06, 'square', 0.06, 0);
+                beep(880, 1140, 0.06, 'square', 0.05, 0.05);
+            },
+            brick: function () { beep(420, 240, 0.06, 'triangle', 0.08, 0); },
+            shoot: function () { beep(780, 260, 0.07, 'square', 0.05, 0); },
+            rotate: function () { beep(460, 560, 0.05, 'square', 0.05, 0); },
+            line: function () {
+                beep(523, 523, 0.06, 'square', 0.06, 0);
+                beep(659, 659, 0.06, 'square', 0.06, 0.06);
+                beep(784, 784, 0.09, 'square', 0.07, 0.12);
+            },
+            gameOver: function () {
+                beep(320, 240, 0.12, 'sawtooth', 0.07, 0);
+                beep(220, 160, 0.14, 'sawtooth', 0.07, 0.12);
+                beep(150, 80, 0.22, 'sawtooth', 0.08, 0.26);
+            }
+        };
+    })();
+
+    // Auto-unlock audio on first touch or mouse interaction
+    document.addEventListener('touchstart', function () { SFX.unlock(); }, false);
+    document.addEventListener('mousedown', function () { SFX.unlock(); }, false);
+
+    /* ============================
+     * DOM & SHARED STATE
+     * ============================ */
+    var viewMenu = document.getElementById('view-menu');
+    var viewGame = document.getElementById('view-game');
+    var btnMenu = document.getElementById('btn-menu');
+    var btnSfx = document.getElementById('btn-sfx');
+    var barTitle = document.getElementById('bar-title');
+    var hudScore = document.getElementById('hud-score');
+    var hudBest = document.getElementById('hud-best');
+    var hudExtraBox = document.getElementById('hud-extra-box');
+    var hudExtraLabel = document.getElementById('hud-extra-label');
+    var hudExtraVal = document.getElementById('hud-extra-val');
+    var canvas = document.getElementById('game-canvas');
+    var ctx = canvas.getContext('2d');
+    var controlsArea = document.getElementById('controls-area');
+    var goOverlay = document.getElementById('gameover-overlay');
+    var goTitle = document.getElementById('go-title');
+    var goScore = document.getElementById('go-score');
+    var goBest = document.getElementById('go-best');
+    var btnPlayAgain = document.getElementById('btn-play-again');
+
+    var activeGame = null;
+    var activeGameId = '';
+    var loopTimer = null;
+    var rafId = null;
+
+    var GAME_IDS = ['tetris', 'breakout', 'snake', 'dino', 'flappy', 'invaders', 'pong', 'memory', 'dodge', '2048', 'catch', 'space', 'racer', 'mines', 'ttt', 'pacman', 'doodle'];
+
+    function refreshMenuBests() {
+        for (var i = 0; i < GAME_IDS.length; i++) {
+            var id = GAME_IDS[i];
+            var el = document.getElementById('best-' + id);
+            if (el) {
+                el.innerHTML = 'BEST: ' + loadScore(id);
+            }
+        }
+    }
+
+    function stopLoops() {
+        if (loopTimer !== null) {
+            clearInterval(loopTimer);
+            loopTimer = null;
+        }
+        if (rafId !== null) {
+            if (window.cancelAnimationFrame) {
+                window.cancelAnimationFrame(rafId);
+            }
+            rafId = null;
+        }
+    }
+
+    function setCanvasSize(w, h) {
+        var dpr = window.devicePixelRatio || 1;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function setHUD(score, best, extraLabel, extraVal) {
+        hudScore.innerHTML = score;
+        hudBest.innerHTML = best;
+        if (extraLabel) {
+            hudExtraBox.style.display = 'block';
+            hudExtraLabel.innerHTML = extraLabel;
+            hudExtraVal.innerHTML = extraVal;
+        } else {
+            hudExtraBox.style.display = 'none';
+        }
+    }
+
+    function showGameOver(id, score, title) {
+        stopLoops();
+        var best = loadScore(id);
+        if (score > best) {
+            best = score;
+            saveScore(id, best);
+        }
+        hudBest.innerHTML = best;
+        goTitle.innerHTML = title || 'GAME OVER';
+        goScore.innerHTML = score;
+        goBest.innerHTML = best;
+        goOverlay.style.display = 'flex';
+        SFX.gameOver();
+    }
+
+    function hideGameOver() {
+        goOverlay.style.display = 'none';
+    }
+
+    // Bind game-control button with preventDefault to keep iOS 10 snappy
+    function bindCtrl(btn, onDown, onUp) {
+        btn.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            SFX.unlock();
+            if (onDown) onDown();
+        }, false);
+        if (onUp) {
+            btn.addEventListener('touchend', function (e) {
+                e.preventDefault();
+                onUp();
+            }, false);
+            btn.addEventListener('touchcancel', function () {
+                onUp();
+            }, false);
+        }
+        btn.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            SFX.unlock();
+            if (onDown) onDown();
+        }, false);
+        if (onUp) {
+            btn.addEventListener('mouseup', function () {
+                onUp();
+            }, false);
+            btn.addEventListener('mouseleave', function () {
+                onUp();
+            }, false);
+        }
+    }
+
+    // Clean canvas event listeners by cloning node
+    function resetCanvasListeners() {
+        var newCanvas = canvas.cloneNode(false);
+        canvas.parentNode.replaceChild(newCanvas, canvas);
+        canvas = newCanvas;
+        ctx = canvas.getContext('2d');
+    }
+
+    function openMenu() {
+        stopLoops();
+        if (activeGame && activeGame.destroy) {
+            activeGame.destroy();
+        }
+        activeGame = null;
+        activeGameId = '';
+        hideGameOver();
+        controlsArea.innerHTML = '';
+        viewGame.style.display = 'none';
+        viewMenu.style.display = 'flex';
+        btnMenu.style.display = 'none';
+        barTitle.innerHTML = 'POCKET ARCADE';
+        refreshMenuBests();
+    }
+
+    function launchGame(id) {
+        stopLoops();
+        if (activeGame && activeGame.destroy) {
+            activeGame.destroy();
+        }
+        resetCanvasListeners();
+        hideGameOver();
+        controlsArea.innerHTML = '';
+
+        activeGameId = id;
+        activeGame = GAMES[id];
+        viewMenu.style.display = 'none';
+        viewGame.style.display = 'flex';
+        btnMenu.style.display = 'inline-block';
+        barTitle.innerHTML = id.toUpperCase();
+
+        if (activeGame && activeGame.start) {
+            activeGame.start();
+        }
+    }
+
+    // Menu & Top Bar buttons use standard click (no preventDefault blocking Safari)
+    btnSfx.addEventListener('click', function () {
+        SFX.toggle();
+    }, false);
+
+    btnMenu.addEventListener('click', function () {
+        SFX.click();
+        openMenu();
+    }, false);
+
+    btnPlayAgain.addEventListener('click', function () {
+        SFX.click();
+        if (activeGameId) {
+            launchGame(activeGameId);
+        }
+    }, false);
+
+    var cards = document.querySelectorAll('.game-card');
+    for (var c = 0; c < cards.length; c++) {
+        (function (card) {
+            card.addEventListener('click', function () {
+                SFX.click();
+                launchGame(card.getAttribute('data-game'));
+            }, false);
+        })(cards[c]);
+    }
+
+    /* ============================
+     * GAME DEFINITIONS
+     * ============================ */
+    var GAMES = {};
+
+    /* -------- 1. TETRIS -------- */
+    GAMES.tetris = {
+        start: function () {
+            var COLS = 10;
+            var ROWS = 20;
+            var CELL = 16; // 160x320 crisp fit
+            setCanvasSize(COLS * CELL, ROWS * CELL);
+
+            var COLORS = [null, '#58a6ff', '#f2cc60', '#bc8cff', '#39d353', '#f778ba', '#ffa657', '#ff7b72'];
+            var SHAPES = [
+                null,
+                [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+                [[2,2],[2,2]],
+                [[0,3,0],[3,3,3],[0,0,0]],
+                [[4,0,0],[4,4,4],[0,0,0]],
+                [[0,0,5],[5,5,5],[0,0,0]],
+                [[0,6,6],[6,6,0],[0,0,0]],
+                [[7,7,0],[0,7,7],[0,0,0]]
+            ];
+
+            var board = [];
+            for (var r = 0; r < ROWS; r++) {
+                var row = [];
+                for (var cc = 0; cc < COLS; cc++) row.push(0);
+                board.push(row);
+            }
+
+            var score = 0;
+            var best = loadScore('tetris');
+            var lines = 0;
+            var level = 1;
+            var dead = false;
+            var cur = null;
+
+            function clone(m) {
+                var out = [];
+                for (var i = 0; i < m.length; i++) out.push(m[i].slice());
+                return out;
+            }
+
+            function collide(m, ox, oy) {
+                for (var y = 0; y < m.length; y++) {
+                    for (var x = 0; x < m[y].length; x++) {
+                        if (m[y][x] !== 0) {
+                            var nx = ox + x;
+                            var ny = oy + y;
+                            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+                            if (ny >= 0 && board[ny][nx] !== 0) return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            function spawn() {
+                var t = Math.floor(Math.random() * 7) + 1;
+                var sh = clone(SHAPES[t]);
+                cur = { m: sh, x: Math.floor((COLS - sh[0].length) / 2), y: 0 };
+                if (collide(cur.m, cur.x, cur.y)) {
+                    dead = true;
+                    showGameOver('tetris', score);
+                }
+            }
+
+            function merge() {
+                for (var y = 0; y < cur.m.length; y++) {
+                    for (var x = 0; x < cur.m[y].length; x++) {
+                        if (cur.m[y][x] !== 0) {
+                            var ny = cur.y + y;
+                            var nx = cur.x + x;
+                            if (ny >= 0) board[ny][nx] = cur.m[y][x];
+                        }
+                    }
+                }
+            }
+
+            function clearLines() {
+                var count = 0;
+                for (var y = ROWS - 1; y >= 0; y--) {
+                    var full = true;
+                    for (var x = 0; x < COLS; x++) {
+                        if (board[y][x] === 0) { full = false; break; }
+                    }
+                    if (full) {
+                        board.splice(y, 1);
+                        var empty = [];
+                        for (var k = 0; k < COLS; k++) empty.push(0);
+                        board.unshift(empty);
+                        count++;
+                        y++;
+                    }
+                }
+                if (count > 0) {
+                    var pts = [0, 100, 300, 500, 800];
+                    score += pts[count] * level;
+                    lines += count;
+                    level = Math.floor(lines / 8) + 1;
+                    if (score > best) { best = score; saveScore('tetris', best); }
+                    SFX.line();
+                    setHUD(score, best, 'LVL', level);
+                    restartTimer();
+                }
+            }
+
+            function draw() {
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+
+                ctx.strokeStyle = '#161b22';
+                ctx.lineWidth = 1;
+                for (var gx = 1; gx < COLS; gx++) {
+                    ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, ROWS * CELL); ctx.stroke();
+                }
+                for (var gy = 1; gy < ROWS; gy++) {
+                    ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(COLS * CELL, gy * CELL); ctx.stroke();
+                }
+
+                for (var y = 0; y < ROWS; y++) {
+                    for (var x = 0; x < COLS; x++) {
+                        if (board[y][x] !== 0) {
+                            ctx.fillStyle = COLORS[board[y][x]];
+                            ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
+                        }
+                    }
+                }
+
+                if (cur) {
+                    for (var py = 0; py < cur.m.length; py++) {
+                        for (var px = 0; px < cur.m[py].length; px++) {
+                            if (cur.m[py][px] !== 0) {
+                                ctx.fillStyle = COLORS[cur.m[py][px]];
+                                ctx.fillRect((cur.x + px) * CELL + 1, (cur.y + py) * CELL + 1, CELL - 2, CELL - 2);
+                            }
+                        }
+                    }
+                }
+            }
+
+            function step() {
+                if (dead) return;
+                if (!collide(cur.m, cur.x, cur.y + 1)) {
+                    cur.y += 1;
+                } else {
+                    merge();
+                    clearLines();
+                    spawn();
+                }
+                draw();
+            }
+
+            function restartTimer() {
+                stopLoops();
+                if (dead) return;
+                var speed = Math.max(150, 580 - (level - 1) * 50);
+                loopTimer = setInterval(step, speed);
+            }
+
+            function move(dx) {
+                if (dead) return;
+                if (!collide(cur.m, cur.x + dx, cur.y)) {
+                    cur.x += dx;
+                    SFX.click();
+                    draw();
+                }
+            }
+
+            function rotate() {
+                if (dead) return;
+                var n = cur.m.length;
+                var rot = [];
+                for (var y = 0; y < n; y++) {
+                    var rr = [];
+                    for (var x = 0; x < n; x++) rr.push(cur.m[n - 1 - x][y]);
+                    rot.push(rr);
+                }
+                if (!collide(rot, cur.x, cur.y)) {
+                    cur.m = rot; SFX.rotate();
+                } else if (!collide(rot, cur.x - 1, cur.y)) {
+                    cur.x -= 1; cur.m = rot; SFX.rotate();
+                } else if (!collide(rot, cur.x + 1, cur.y)) {
+                    cur.x += 1; cur.m = rot; SFX.rotate();
+                }
+                draw();
+            }
+
+            function drop() {
+                if (dead) return;
+                while (!collide(cur.m, cur.x, cur.y + 1)) {
+                    cur.y += 1;
+                    score += 1;
+                }
+                if (score > best) { best = score; saveScore('tetris', best); }
+                SFX.brick();
+                merge();
+                clearLines();
+                spawn();
+                setHUD(score, best, 'LVL', level);
+                draw();
+            }
+
+            controlsArea.innerHTML =
+                '<div class="ctrl-row">' +
+                '<button class="ctrl-btn" id="t-left" type="button">&lt; L</button>' +
+                '<button class="ctrl-btn primary" id="t-rot" type="button">ROT</button>' +
+                '<button class="ctrl-btn" id="t-right" type="button">R &gt;</button>' +
+                '<button class="ctrl-btn accent" id="t-drop" type="button">DROP</button>' +
+                '</div>';
+
+            bindCtrl(document.getElementById('t-left'), function () { move(-1); });
+            bindCtrl(document.getElementById('t-right'), function () { move(1); });
+            bindCtrl(document.getElementById('t-rot'), rotate);
+            bindCtrl(document.getElementById('t-drop'), drop);
+
+            setHUD(0, best, 'LVL', 1);
+            spawn();
+            draw();
+            restartTimer();
+        }
+    };
+
+    /* -------- 2. BREAKOUT -------- */
+    GAMES.breakout = {
+        start: function () {
+            var W = 280;
+            var H = 300;
+            setCanvasSize(W, H);
+
+            var COLS = 7;
+            var ROWS = 5;
+            var BW = 36;
+            var BH = 14;
+            var BP = 3;
+            var BT = 28;
+            var BL = 5;
+            var RCOL = ['#ff7b72', '#ffa657', '#f2cc60', '#56d364', '#58a6ff'];
+
+            var paddle = { x: 108, y: H - 22, w: 64, h: 10 };
+            var ball = { x: W / 2, y: H - 30, r: 5, dx: 2.8, dy: -3.0 };
+            var bricks = [];
+            var score = 0;
+            var best = loadScore('breakout');
+            var lives = 3;
+            var dir = 0;
+            var dead = false;
+
+            function buildBricks() {
+                bricks = [];
+                for (var r = 0; r < ROWS; r++) {
+                    var row = [];
+                    for (var c = 0; c < COLS; c++) row.push(1);
+                    bricks.push(row);
+                }
+            }
+
+            function resetBall() {
+                paddle.x = (W - paddle.w) / 2;
+                ball.x = paddle.x + paddle.w / 2;
+                ball.y = paddle.y - ball.r - 2;
+                ball.dx = (Math.random() > 0.5 ? 1 : -1) * 2.8;
+                ball.dy = -3.0;
+            }
+
+            function step() {
+                if (dead) return;
+                if (dir !== 0) {
+                    paddle.x += dir * 5;
+                    if (paddle.x < 0) paddle.x = 0;
+                    if (paddle.x + paddle.w > W) paddle.x = W - paddle.w;
+                }
+
+                ball.x += ball.dx;
+                ball.y += ball.dy;
+
+                if (ball.x - ball.r < 0 || ball.x + ball.r > W) {
+                    ball.dx = -ball.dx;
+                    SFX.click();
+                }
+                if (ball.y - ball.r < 0) {
+                    ball.dy = -ball.dy;
+                    SFX.click();
+                }
+
+                if (ball.dy > 0 &&
+                    ball.y + ball.r >= paddle.y &&
+                    ball.y - ball.r <= paddle.y + paddle.h &&
+                    ball.x >= paddle.x - 4 &&
+                    ball.x <= paddle.x + paddle.w + 4) {
+                    var rel = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+                    ball.dx = rel * 4.2;
+                    ball.dy = -Math.abs(ball.dy);
+                    SFX.brick();
+                }
+
+                var left = 0;
+                for (var r = 0; r < ROWS; r++) {
+                    for (var c = 0; c < COLS; c++) {
+                        if (bricks[r][c] === 1) {
+                            left++;
+                            var bx = BL + c * (BW + BP);
+                            var by = BT + r * (BH + BP);
+                            if (ball.x + ball.r > bx && ball.x - ball.r < bx + BW &&
+                                ball.y + ball.r > by && ball.y - ball.r < by + BH) {
+                                bricks[r][c] = 0;
+                                left--;
+                                ball.dy = -ball.dy;
+                                score += 10;
+                                if (score > best) { best = score; saveScore('breakout', best); }
+                                setHUD(score, best, 'LIFE', lives);
+                                SFX.brick();
+                            }
+                        }
+                    }
+                }
+
+                if (left === 0) {
+                    SFX.line();
+                    buildBricks();
+                    resetBall();
+                }
+
+                if (ball.y - ball.r > H) {
+                    lives--;
+                    setHUD(score, best, 'LIFE', lives);
+                    if (lives <= 0) {
+                        dead = true;
+                        showGameOver('breakout', score);
+                        return;
+                    }
+                    SFX.gameOver();
+                    resetBall();
+                }
+
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(0, 0, W, H);
+
+                for (var r = 0; r < ROWS; r++) {
+                    for (var c = 0; c < COLS; c++) {
+                        if (bricks[r][c] === 1) {
+                            ctx.fillStyle = RCOL[r];
+                            ctx.fillRect(BL + c * (BW + BP), BT + r * (BH + BP), BW, BH);
+                        }
+                    }
+                }
+
+                ctx.fillStyle = '#58a6ff';
+                ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+                ctx.fillStyle = '#f2cc60';
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function moveToClientX(cx) {
+                var rect = canvas.getBoundingClientRect();
+                paddle.x = (cx - rect.left) - paddle.w / 2;
+                if (paddle.x < 0) paddle.x = 0;
+                if (paddle.x + paddle.w > W) paddle.x = W - paddle.w;
+            }
+
+            canvas.addEventListener('touchstart', function (e) {
+                e.preventDefault();
+                if (e.touches && e.touches.length) moveToClientX(e.touches[0].clientX);
+            }, false);
+            canvas.addEventListener('touchmove', function (e) {
+                e.preventDefault();
+                if (e.touches && e.touches.length) moveToClientX(e.touches[0].clientX);
+            }, false);
+            canvas.addEventListener('mousemove', function (e) {
+                if (e.buttons === 1) moveToClientX(e.clientX);
+            }, false);
+
+            controlsArea.innerHTML =
+                '<div class="ctrl-row">' +
+                '<button class="ctrl-btn" id="b-left" type="button">&lt; LEFT</button>' +
+                '<button class="ctrl-btn" id="b-right" type="button">RIGHT &gt;</button>' +
+                '</div>';
+
+            bindCtrl(document.getElementById('b-left'), function () { dir = -1; }, function () { dir = 0; });
+            bindCtrl(document.getElementById('b-right'), function () { dir = 1; }, function () { dir = 0; });
+
+            buildBricks();
+            resetBall();
+            setHUD(0, best, 'LIFE', lives);
+            draw();
+            loopTimer = setInterval(step, 16);
+        }
+    };
+
+    /* -------- 3. SNAKE -------- */
+    GAMES.snake = {
+        start: function () {
+            var GRID = 14;
+            var CELL = 18; // 252x252
+            var SIZE = GRID * CELL;
+            setCanvasSize(SIZE, SIZE);
+
+            var snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+            var dir = { x: 1, y: 0 };
+            var next = { x: 1, y: 0 };
+            var food = { x: 10, y: 7 };
+            var score = 0;
+            var best = loadScore('snake');
+            var speed = 160;
+            var dead = false;
+
+            function spawnFood() {
+                var ok = false;
+                while (!ok) {
+                    food.x = Math.floor(Math.random() * GRID);
+                    food.y = Math.floor(Math.random() * GRID);
+                    ok = true;
+                    for (var i = 0; i < snake.length; i++) {
+                        if (snake[i].x === food.x && snake[i].y === food.y) { ok = false; break; }
+                    }
+                }
+            }
+
+            function setDir(nx, ny) {
+                if (nx === -dir.x && ny === -dir.y) return;
+                next = { x: nx, y: ny };
+            }
+
+            function restartTimer() {
+                stopLoops();
+                if (!dead) loopTimer = setInterval(step, speed);
+            }
+
+            function step() {
+                if (dead) return;
+                dir = { x: next.x, y: next.y };
+                var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+                if (h.x < 0 || h.x >= GRID || h.y < 0 || h.y >= GRID) {
+                    dead = true; showGameOver('snake', score); return;
+                }
+                for (var i = 0; i < snake.length; i++) {
+                    if (snake[i].x === h.x && snake[i].y === h.y) {
+                        dead = true; showGameOver('snake', score); return;
+                    }
+                }
+                snake.unshift(h);
+                if (h.x === food.x && h.y === food.y) {
+                    score += 10;
+                    if (score > best) { best = score; saveScore('snake', best); }
+                    if (speed > 85) { speed -= 5; restartTimer(); }
+                    SFX.eat();
+                    setHUD(score, best, 'LEN', snake.length);
+                    spawnFood();
+                } else {
+                    snake.pop();
+                }
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(0, 0, SIZE, SIZE);
+
+                ctx.strokeStyle = '#161b22';
+                for (var i = 1; i < GRID; i++) {
+                    ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, SIZE); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(SIZE, i * CELL); ctx.stroke();
+                }
+
+                ctx.fillStyle = '#ff7b72';
+                ctx.fillRect(food.x * CELL + 3, food.y * CELL + 3, CELL - 6, CELL - 6);
+
+                for (var s = 0; s < snake.length; s++) {
+                    ctx.fillStyle = (s === 0) ? '#f2cc60' : '#56d364';
+                    ctx.fillRect(snake[s].x * CELL + 1, snake[s].y * CELL + 1, CELL - 2, CELL - 2);
+                }
+            }
+
+            var sx = 0, sy = 0;
+            canvas.addEventListener('touchstart', function (e) {
+                e.preventDefault();
+                if (e.touches && e.touches.length) {
+                    sx = e.touches[0].clientX;
+                    sy = e.touches[0].clientY;
+                }
+            }, false);
+            canvas.addEventListener('touchend', function (e) {
+                e.preventDefault();
+                if (e.changedTouches && e.changedTouches.length) {
+                    var dx = e.changedTouches[0].clientX - sx;
+                    var dy = e.changedTouches[0].clientY - sy;
+                    if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
+                    if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+                    else setDir(0, dy > 0 ? 1 : -1);
+                }
+            }, false);
+
+            controlsArea.innerHTML =
+                '<div class="ctrl-row center">' +
+                '<button class="ctrl-btn dpad-btn" id="s-up" type="button">&#9650;</button>' +
+                '</div>' +
+                '<div class="ctrl-row center">' +
+                '<button class="ctrl-btn dpad-btn" id="s-left" type="button">&#9664;</button>' +
+                '<button class="ctrl-btn dpad-btn" id="s-down" type="button">&#9660;</button>' +
+                '<button class="ctrl-btn dpad-btn" id="s-right" type="button">&#9654;</button>' +
+                '</div>';
+
+            bindCtrl(document.getElementById('s-up'), function () { setDir(0, -1); });
+            bindCtrl(document.getElementById('s-down'), function () { setDir(0, 1); });
+            bindCtrl(document.getElementById('s-left'), function () { setDir(-1, 0); });
+            bindCtrl(document.getElementById('s-right'), function () { setDir(1, 0); });
+
+            spawnFood();
+            setHUD(0, best, 'LEN', snake.length);
+            draw();
+            restartTimer();
+        }
+    };
+
+    /* -------- 4. DINO -------- */
+    GAMES.dino = {
+        start: function () {
+            var W = 280;
+            var H = 220;
+            var GY = 180;
+            setCanvasSize(W, H);
+
+            var dino = { x: 38, y: GY - 28, w: 22, h: 28, vy: 0, grounded: true };
+            var obs = [];
+            var score = 0;
+            var best = loadScore('dino');
+            var speed = 4.0;
+            var frame = 0;
+            var dead = false;
+
+            function jump() {
+                if (dead) return;
+                if (dino.grounded) {
+                    dino.vy = -10.5;
+                    dino.grounded = false;
+                    SFX.jump();
+                }
+            }
+
+            function step() {
+                if (dead) return;
+                frame++;
+
+                dino.vy += 0.6;
+                dino.y += dino.vy;
+                if (dino.y >= GY - dino.h) {
+                    dino.y = GY - dino.h;
+                    dino.vy = 0;
+                    dino.grounded = true;
+                }
+
+                if (frame % 6 === 0) {
+                    score++;
+                    if (score > best) { best = score; saveScore('dino', best); }
+                    if (score % 100 === 0) {
+                        speed = Math.min(8.5, speed + 0.45);
+                        SFX.eat();
+                    }
+                    setHUD(score, best, 'SPD', Math.floor(speed));
+                }
+
+                if (frame % Math.max(46, Math.floor(92 - speed * 4)) === 0) {
+                    var oh = 22 + Math.floor(Math.random() * 18);
+                    var ow = 12 + Math.floor(Math.random() * 10);
+                    obs.push({ x: W + 10, y: GY - oh, w: ow, h: oh });
+                }
+
+                for (var i = obs.length - 1; i >= 0; i--) {
+                    var o = obs[i];
+                    o.x -= speed;
+                    if (dino.x + dino.w - 4 > o.x && dino.x + 4 < o.x + o.w &&
+                        dino.y + dino.h - 2 > o.y && dino.y + 4 < o.y + o.h) {
+                        dead = true;
+                        showGameOver('dino', score);
+                        draw();
+                        return;
+                    }
+                    if (o.x + o.w < -10) obs.splice(i, 1);
+                }
+
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = '#e3b341';
+                ctx.fillRect(0, GY, W, 2);
+
+                ctx.fillStyle = '#58a6ff';
+                ctx.fillRect(dino.x, dino.y + 6, 16, 16);
+                ctx.fillRect(dino.x + 8, dino.y, 14, 12);
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(dino.x + 16, dino.y + 3, 3, 3);
+                ctx.fillStyle = '#58a6ff';
+                var leg = (dino.grounded && frame % 12 < 6) ? 3 : 0;
+                ctx.fillRect(dino.x + 2, dino.y + 22, 4, 6 - leg);
+                ctx.fillRect(dino.x + 10, dino.y + 22, 4, 3 + leg);
+
+                ctx.fillStyle = '#56d364';
+                for (var i = 0; i < obs.length; i++) {
+                    var o = obs[i];
+                    ctx.fillRect(o.x, o.y, o.w, o.h);
+                    ctx.fillRect(o.x - 3, o.y + 5, 3, 7);
+                    ctx.fillRect(o.x + o.w, o.y + 8, 3, 6);
+                }
+            }
+
+            bindCtrl(canvas, jump);
+            controlsArea.innerHTML =
+                '<div class="ctrl-row">' +
+                '<button class="ctrl-btn primary" id="d-jump" type="button">JUMP</button>' +
+                '</div>';
+            bindCtrl(document.getElementById('d-jump'), jump);
+
+            setHUD(0, best, 'SPD', Math.floor(speed));
+            draw();
+            loopTimer = setInterval(step, 16);
+        }
+    };
+
+    /* -------- 5. FLAPPY -------- */
+    GAMES.flappy = {
+        start: function () {
+            var W = 280;
+            var H = 300;
+            var GH = 36;
+            setCanvasSize(W, H);
+
+            var bird = { x: 64, y: 120, r: 10, vy: 0 };
+            var pipes = [];
+            var score = 0;
+            var best = loadScore('flappy');
+            var frame = 0;
+            var dead = false;
+
+            function flap() {
+                if (dead) return;
+                bird.vy = -5.4;
+                SFX.jump();
+            }
+
+            function step() {
+                if (dead) return;
+                frame++;
+
+                bird.vy += 0.28;
+                bird.y += bird.vy;
+
+                if (bird.y - bird.r < 0) {
+                    bird.y = bird.r;
+                    bird.vy = 0;
+                }
+                if (bird.y + bird.r >= H - GH) {
+                    dead = true;
+                    showGameOver('flappy', score);
+                    draw();
+                    return;
+                }
+
+                if (frame % 95 === 0) {
+                    var gap = 96;
+                    var top = 32 + Math.floor(Math.random() * (H - GH - gap - 64));
+                    pipes.push({ x: W, top: top, gap: gap, w: 38, passed: false });
+                }
+
+                for (var i = pipes.length - 1; i >= 0; i--) {
+                    var p = pipes[i];
+                    p.x -= 2.2;
+
+                    if (!p.passed && p.x + p.w < bird.x) {
+                        p.passed = true;
+                        score++;
+                        if (score > best) { best = score; saveScore('flappy', best); }
+                        setHUD(score, best, 'PIPE', score);
+                        SFX.eat();
+                    }
+
+                    if (bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w) {
+                        if (bird.y - bird.r < p.top || bird.y + bird.r > p.top + p.gap) {
+                            dead = true;
+                            showGameOver('flappy', score);
+                            draw();
+                            return;
+                        }
+                    }
+
+                    if (p.x + p.w < -10) pipes.splice(i, 1);
+                }
+
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#0d1b2a';
+                ctx.fillRect(0, 0, W, H);
+
+                // Pipes
+                ctx.fillStyle = '#39d353';
+                for (var i = 0; i < pipes.length; i++) {
+                    var p = pipes[i];
+                    ctx.fillRect(p.x, 0, p.w, p.top);
+                    ctx.fillRect(p.x, p.top + p.gap, p.w, H - GH - (p.top + p.gap));
+                    ctx.fillStyle = '#26a641';
+                    ctx.fillRect(p.x - 2, p.top - 10, p.w + 4, 10);
+                    ctx.fillRect(p.x - 2, p.top + p.gap, p.w + 4, 10);
+                    ctx.fillStyle = '#39d353';
+                }
+
+                // Ground
+                ctx.fillStyle = '#21262d';
+                ctx.fillRect(0, H - GH, W, GH);
+                ctx.fillStyle = '#56d364';
+                ctx.fillRect(0, H - GH, W, 4);
+
+                // Bird
+                ctx.fillStyle = '#f2cc60';
+                ctx.beginPath();
+                ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#010409';
+                ctx.beginPath();
+                ctx.arc(bird.x + 4, bird.y - 3, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f85149';
+                ctx.fillRect(bird.x + 8, bird.y - 1, 6, 4);
+            }
+
+            bindCtrl(canvas, flap);
+            controlsArea.innerHTML =
+                '<div class="ctrl-row">' +
+                '<button class="ctrl-btn accent" id="f-flap" type="button">FLAP</button>' +
+                '</div>';
+            bindCtrl(document.getElementById('f-flap'), flap);
+
+            setHUD(0, best, 'PIPE', 0);
+            draw();
+            loopTimer = setInterval(step, 16);
+        }
+    };
+
+    /* -------- 6. INVADERS -------- */
+    GAMES.invaders = {
+        start: function () {
+            var W = 280;
+            var H = 300;
+            setCanvasSize(W, H);
+
+            var player = { x: W / 2 - 14, y: H - 26, w: 28, h: 12, speed: 4.5 };
+            var bullets = [];
+            var bombs = [];
+            var aliens = [];
+            var aDir = 1;
+            var score = 0;
+            var best = loadScore('invaders');
+            var wave = 1;
+            var moveDir = 0;
+            var fireCooldown = 0;
+            var frame = 0;
+            var dead = false;
+
+            function spawnWave() {
+                aliens = [];
+                bombs = [];
+                bullets = [];
+                for (var r = 0; r < 4; r++) {
+                    for (var c = 0; c < 6; c++) {
+                        aliens.push({
+                            x: 24 + c * 38,
+                            y: 26 + r * 26,
+                            w: 22,
+                            h: 14,
+                            alive: true
+                        });
+                    }
+                }
+                aDir = 1;
+            }
+
+            function shoot() {
+                if (dead || fireCooldown > 0) return;
+                bullets.push({ x: player.x + player.w / 2 - 2, y: player.y - 6, w: 4, h: 8 });
+                fireCooldown = 12;
+                SFX.shoot();
+            }
+
+            function step() {
+                if (dead) return;
+                frame++;
+                if (fireCooldown > 0) fireCooldown--;
+
+                if (moveDir !== 0) {
+                    player.x += moveDir * player.speed;
+                    if (player.x < 4) player.x = 4;
+                    if (player.x + player.w > W - 4) player.x = W - player.w - 4;
+                }
+
+                // Player bullets
+                for (var i = bullets.length - 1; i >= 0; i--) {
+                    var b = bullets[i];
+                    b.y -= 6;
+                    if (b.y < 0) { bullets.splice(i, 1); continue; }
+                    for (var j = 0; j < aliens.length; j++) {
+                        var a = aliens[j];
+                        if (a.alive && b.x < a.x + a.w && b.x + b.w > a.x && b.y < a.y + a.h && b.y + b.h > a.y) {
+                            a.alive = false;
+                            bullets.splice(i, 1);
+                            score += 20;
+                            if (score > best) { best = score; saveScore('invaders', best); }
+                            setHUD(score, best, 'WAVE', wave);
+                            SFX.brick();
+                            break;
+                        }
+                    }
+                }
+
+                // Aliens movement
+                var moveStep = 0.6 + wave * 0.2;
+                var hitEdge = false;
+                var aliveCount = 0;
+                for (var k = 0; k < aliens.length; k++) {
+                    var al = aliens[k];
+                    if (!al.alive) continue;
+                    aliveCount++;
+                    al.x += aDir * moveStep;
+                    if (al.x < 6 || al.x + al.w > W - 6) hitEdge = true;
+                    if (al.y + al.h >= player.y) {
+                        dead = true; showGameOver('invaders', score); draw(); return;
+                    }
+                }
+                if (hitEdge) {
+                    aDir = -aDir;
+                    for (var m = 0; m < aliens.length; m++) {
+                        if (aliens[m].alive) aliens[m].y += 10;
+                    }
+                }
+
+                if (aliveCount === 0) {
+                    wave++;
+                    setHUD(score, best, 'WAVE', wave);
+                    SFX.line();
+                    spawnWave();
+                }
+
+                // Enemy bombs
+                if (frame % Math.max(30, 75 - wave * 5) === 0 && aliveCount > 0) {
+                    var shooters = [];
+                    for (var s = 0; s < aliens.length; s++) {
+                        if (aliens[s].alive) shooters.push(aliens[s]);
+                    }
+                    var pick = shooters[Math.floor(Math.random() * shooters.length)];
+                    bombs.push({ x: pick.x + pick.w / 2 - 2, y: pick.y + pick.h, w: 4, h: 8 });
+                }
+
+                for (var n = bombs.length - 1; n >= 0; n--) {
+                    var bm = bombs[n];
+                    bm.y += 3.2;
+                    if (bm.y > H) { bombs.splice(n, 1); continue; }
+                    if (bm.x < player.x + player.w && bm.x + bm.w > player.x &&
+                        bm.y < player.y + player.h && bm.y + bm.h > player.y) {
+                        dead = true;
+                        showGameOver('invaders', score);
+                        draw();
+                        return;
+                    }
+                }
+
+                draw();
+            }
+
+            function draw() {
+                ctx.fillStyle = '#010409';
+                ctx.fillRect(0, 0, W, H);
+
+                // Player
+                ctx.fillStyle = '#58a6ff';
+                ctx.fillRect(player.x, player.y + 4, player.w, 8);
+                ctx.fillRect(player.x + 10, player.y, 8, 5);
+
+                // Aliens
+                for (var i = 0; i < aliens.length; i++) {
+                    var a = aliens[i];
+                    if (!a.alive) continue;
+                    ctx.fillStyle = '#bc8cff';
+                    ctx.fillRect(a.x, a.y, a.w, a.h);
+                    ctx.fillStyle = '#010409';
+                    ctx.fillRect(a.x + 4, a.y + 4, 4, 4);
+                    ctx.fillRect(a.x + a.w - 8, a.y + 4, 4, 4);
+                }
+
+                // Bullets
+                ctx.fillStyle = '#f2cc60';
+                for (var b = 0; b < bullets.length; b++) {
+                    ctx.fillRect(bullets[b].x, bullets[b].y, bullets[b].w, bullets[b].h);
+                }
+
+                // Bombs
+                ctx.fillStyle = '#f85149';
+                for (var k = 0; k < bombs.length; k++) {
+                    ctx.fillRect(bombs[k].x, bombs[k].y, bombs[k].w, bombs[k].h);
+                }
+            }
+
+            controlsArea.innerHTML =
+                '<div class="ctrl-row">' +
+                '<button class="ctrl-btn" id="i-left" type="button">&lt; L</button>' +
+                '<button class="ctrl-btn danger" id="i-fire" type="button">FIRE</button>' +
+                '<button class="ctrl-btn" id="i-right" type="button">R &gt;</button>' +
+                '</div>';
+
+            bindCtrl(document.getElementById('i-left'), function () { moveDir = -1; }, function () { moveDir = 0; });
+            bindCtrl(document.getElementById('i-right'), function () { moveDir = 1; }, function () { moveDir = 0; });
+            bindCtrl(document.getElementById('i-fire'), shoot);
+
+            spawnWave();
+            setHUD(0, best, 'WAVE', wave);
+            draw();
+            loopTimer = setInterval(step, 16);
+        }
+    };
+
+
+    /* -------- 7. PONG DUEL -------- */
+    GAMES.pong = {
+        start: function () {
+            var W = 280, H = 300;
+            setCanvasSize(W, H);
+            var player = { x: 112, y: 270, w: 56, h: 8 };
+            var cpu = { x: 112, y: 20, w: 56, h: 8 };
+            var ball = { x: 140, y: 150, dx: 2.4, dy: 2.8, r: 5 };
+            var score = 0, best = loadScore('pong'), dead = false;
+            function moveX(x) { player.x = Math.max(0, Math.min(W-player.w, x-player.w/2)); }
+            canvas.addEventListener('touchstart', function(e) {
+                e.preventDefault(); if (e.touches.length) moveX(e.touches[0].clientX-canvas.getBoundingClientRect().left);
+            }, false);
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault(); if (e.touches.length) moveX(e.touches[0].clientX-canvas.getBoundingClientRect().left);
+            }, false);
+            canvas.addEventListener('mousemove', function(e) {
+                if (e.buttons) moveX(e.clientX-canvas.getBoundingClientRect().left);
+            }, false);
+            function step() {
+                if (dead) return;
+                cpu.x += ((ball.x-cpu.w/2)-cpu.x)*0.055;
+                cpu.x = Math.max(0, Math.min(W-cpu.w, cpu.x));
+                ball.x += ball.dx; ball.y += ball.dy;
+                if (ball.x < ball.r || ball.x > W-ball.r) ball.dx = -ball.dx;
+                if (ball.y-ball.r < cpu.y+cpu.h && ball.x > cpu.x && ball.x < cpu.x+cpu.w) {
+                    ball.dy = Math.abs(ball.dy); SFX.brick();
+                }
+                if (ball.y+ball.r > player.y && ball.x > player.x-2 && ball.x < player.x+player.w+2) {
+                    ball.dy = -Math.abs(ball.dy); ball.dx = (ball.x-(player.x+player.w/2))*0.12;
+                    score++; if (score > best) { best=score; saveScore('pong',best); }
+                    setHUD(score,best,'RALLY',score); SFX.eat();
+                }
+                if (ball.y > H+10 || ball.y < -10) { dead=true; showGameOver('pong',score); return; }
+                draw();
+            }
+            function draw() {
+                ctx.fillStyle='#071426'; ctx.fillRect(0,0,W,H);
+                ctx.setLineDash([5,6]); ctx.strokeStyle='#315477'; ctx.beginPath(); ctx.moveTo(0,150); ctx.lineTo(W,150); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle='#c084fc'; ctx.fillRect(cpu.x,cpu.y,cpu.w,cpu.h);
+                ctx.fillStyle='#38bdf8'; ctx.fillRect(player.x,player.y,player.w,player.h);
+                ctx.shadowBlur=10; ctx.shadowColor='#fde68a'; ctx.fillStyle='#fde68a';
+                ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+            }
+            controlsArea.innerHTML='<div class="ctrl-row"><button class="ctrl-btn primary" id="p-left">◀</button><button class="ctrl-btn accent" id="p-right">▶</button></div><div class="card-sub">Kéo ngón tay trên sân để điều khiển vợt</div>';
+            bindCtrl(document.getElementById('p-left'),function(){moveX(player.x-20+player.w/2);});
+            bindCtrl(document.getElementById('p-right'),function(){moveX(player.x+20+player.w/2);});
+            setHUD(0,best,'RALLY',0); draw(); loopTimer=setInterval(step,16);
+        }
+    };
+
+    /* -------- 8. MEMORY MATCH -------- */
+    GAMES.memory = {
+        start: function () {
+            var W=280,H=300; setCanvasSize(W,H);
+            var vals=[1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8], cards=[], first=-1, lock=false, moves=0, pairs=0, dead=false, best=loadScore('memory');
+            for(var i=vals.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=vals[i];vals[i]=vals[j];vals[j]=t;}
+            for(i=0;i<16;i++) cards.push({v:vals[i],open:false,done:false});
+            var colors=['','#38bdf8','#f472b6','#a78bfa','#4ade80','#fb923c','#facc15','#f87171','#2dd4bf'];
+            function draw(){
+                ctx.fillStyle='#0a1020';ctx.fillRect(0,0,W,H);
+                for(var k=0;k<16;k++){
+                    var x=8+(k%4)*67,y=8+Math.floor(k/4)*72,c=cards[k];
+                    ctx.fillStyle=c.done?'#183b36':(c.open?'#25395d':'#17243d');
+                    ctx.strokeStyle=c.done?'#4ade80':'#47658f';ctx.lineWidth=2;
+                    ctx.fillRect(x,y,59,64);ctx.strokeRect(x,y,59,64);
+                    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 25px Arial';
+                    ctx.fillStyle=c.open||c.done?colors[c.v]:'#8da9d0';
+                    ctx.fillText(c.open||c.done?['','◆','★','●','▲','♥','✦','■','☀'][c.v]:'?',x+29,y+33);
+                }
+                ctx.fillStyle='#cbd5e1';ctx.font='12px Arial';ctx.fillText('MOVES: '+moves+'   PAIRS: '+pairs+'/8',W/2,296);
+            }
+            function tap(e){
+                if(dead||lock)return;
+                var r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;
+                var col=Math.floor((px-8)/67),row=Math.floor((py-8)/72),idx=row*4+col;
+                if(col<0||col>3||row<0||row>3||cards[idx].open||cards[idx].done)return;
+                cards[idx].open=true;SFX.click();
+                if(first<0){first=idx;draw();return;}
+                moves++;
+                if(cards[first].v===cards[idx].v){
+                    cards[first].done=true;cards[idx].done=true;first=-1;pairs++;SFX.eat();
+                    if(pairs===8){dead=true;var score=Math.max(1,1000-moves*20);if(!best||moves<best){best=moves;saveScore('memory',best);}showGameOver('memory',score);}
+                }else{
+                    lock=true;var old=first;first=-1;
+                    setTimeout(function(){cards[old].open=false;cards[idx].open=false;lock=false;draw();},650);
+                }
+                draw();
+            }
+            canvas.addEventListener('click',tap,false);
+            canvas.addEventListener('touchstart',function(e){e.preventDefault();if(e.touches.length)tap(e.touches[0]);},false);
+            controlsArea.innerHTML='<div class="card-sub">Chạm 2 thẻ để tìm cặp giống nhau. Ít lượt hơn = điểm cao hơn!</div>';
+            setHUD(0,best,'PAIRS','0/8');draw();
+        }
+    };
+
+    /* -------- 10. DODGE METEORS -------- */
+    GAMES.dodge = {
+        start: function () {
+            var W=280,H=300;setCanvasSize(W,H);
+            var player={x:128,y:260,w:24,h:22},rocks=[],score=0,best=loadScore('dodge'),frame=0,dir=0,dead=false;
+            function moveTo(x){player.x=Math.max(0,Math.min(W-player.w,x-player.w/2));}
+            canvas.addEventListener('touchstart',function(e){e.preventDefault();if(e.touches.length)moveTo((e.touches[0].clientX-canvas.getBoundingClientRect().left)*W/canvas.getBoundingClientRect().width);},false);
+            canvas.addEventListener('touchmove',function(e){e.preventDefault();if(e.touches.length)moveTo((e.touches[0].clientX-canvas.getBoundingClientRect().left)*W/canvas.getBoundingClientRect().width);},false);
+            canvas.addEventListener('mousemove',function(e){if(e.buttons)moveTo((e.clientX-canvas.getBoundingClientRect().left)*W/canvas.getBoundingClientRect().width);},false);
+            function step(){
+                if(dead)return;frame++;
+                if(dir)player.x=Math.max(0,Math.min(W-player.w,player.x+dir*4));
+                if(frame%24===0)rocks.push({x:8+Math.random()*(W-24),y:-20,r:7+Math.random()*9,v:2+Math.min(4,score/100)});
+                for(var i=rocks.length-1;i>=0;i--){var a=rocks[i];a.y+=a.v;if(a.y>H+20){rocks.splice(i,1);continue;}
+                    var cx=Math.max(player.x,Math.min(a.x,player.x+player.w)),cy=Math.max(player.y,Math.min(a.y,player.y+player.h));
+                    var dx=a.x-cx,dy=a.y-cy;if(dx*dx+dy*dy<a.r*a.r){dead=true;showGameOver('dodge',score);draw();return;}
+                }
+                if(frame%6===0){score++;if(score>best){best=score;saveScore('dodge',best);}setHUD(score,best,'LEVEL',1+Math.floor(score/100));}
+                draw();
+            }
+            function draw(){
+                ctx.fillStyle='#101326';ctx.fillRect(0,0,W,H);
+                ctx.fillStyle='#344064';for(var s=0;s<18;s++){var sx=(s*47)%W,sy=(s*71+frame*1.4)%H;ctx.fillRect(sx,sy,2,2);}
+                ctx.fillStyle='#38bdf8';ctx.fillRect(player.x,player.y,player.w,player.h);
+                ctx.fillStyle='#bae6fd';ctx.fillRect(player.x+8,player.y-5,8,7);
+                ctx.fillStyle='#fb7185';for(var j=0;j<rocks.length;j++){ctx.beginPath();ctx.arc(rocks[j].x,rocks[j].y,rocks[j].r,0,Math.PI*2);ctx.fill();}
+            }
+            controlsArea.innerHTML='<div class="ctrl-row"><button class="ctrl-btn" id="d-left">◀ LEFT</button><button class="ctrl-btn" id="d-right">RIGHT ▶</button></div><div class="card-sub">Kéo tàu hoặc dùng nút để né thiên thạch</div>';
+            bindCtrl(document.getElementById('d-left'),function(){dir=-1;},function(){dir=0;});
+            bindCtrl(document.getElementById('d-right'),function(){dir=1;},function(){dir=0;});
+            setHUD(0,best,'LEVEL',1);draw();loopTimer=setInterval(step,16);
+        }
+    };
+
+
+    /* -------- 12. 2048 -------- */
+    GAMES['2048'] = {
+        start: function(){
+            var W=280,H=320,grid=[],score=0,best=loadScore('2048'),sx=0,sy=0,dead=false;
+            setCanvasSize(W,H);
+            function add(){var empty=[];for(var y=0;y<4;y++)for(var x=0;x<4;x++)if(!grid[y][x])empty.push([y,x]);if(empty.length){var p=empty[Math.random()*empty.length|0];grid[p[0]][p[1]]=Math.random()<.9?2:4;}}
+            function reset(){grid=[];for(var y=0;y<4;y++)grid.push([0,0,0,0]);score=0;add();add();draw();}
+            function move(dir){
+                if(dead)return;var changed=false;
+                for(var i=0;i<4;i++){
+                    var vals=[];
+                    for(var j=0;j<4;j++){var y=dir===0?i:(dir===1?i:(dir===2?3-j:j));var x=dir===0?(3-j):(dir===1?j:(dir===2?i:i));vals.push(grid[y][x]);}
+                    var a=vals.filter(function(v){return v;});
+                    for(j=0;j<a.length-1;j++)if(a[j]===a[j+1]){a[j]*=2;score+=a[j];a.splice(j+1,1);}
+                    while(a.length<4)a.push(0);
+                    for(j=0;j<4;j++){y=dir===0?i:(dir===1?i:(dir===2?3-j:j));x=dir===0?(3-j):(dir===1?j:(dir===2?i:i));if(grid[y][x]!==a[j])changed=true;grid[y][x]=a[j];}
+                }
+                if(changed){add();if(score>best){best=score;saveScore('2048',best);}setHUD(score,best,'TILE','2048');draw();if(!canMove()){dead=true;showGameOver('2048',score);}}
+            }
+            function canMove(){for(var y=0;y<4;y++)for(var x=0;x<4;x++)if(!grid[y][x]||(x<3&&grid[y][x]===grid[y][x+1])||(y<3&&grid[y][x]===grid[y+1][x]))return true;return false;}
+            function draw(){ctx.fillStyle='#b7a995';ctx.fillRect(0,0,W,H);ctx.fillStyle='#5b5148';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillText('VUỐT ĐỂ GHÉP CÁC Ô SỐ',W/2,20);
+                for(var y=0;y<4;y++)for(var x=0;x<4;x++){var v=grid[y][x],xx=10+x*66,yy=36+y*66;ctx.fillStyle=v?({2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'}[v]||'#3c3a32'):'#d2c7b8';ctx.fillRect(xx,yy,60,60);if(v){ctx.fillStyle=v<=4?'#665d55':'#fff';ctx.font='bold '+(v>=1024?17:22)+'px Arial';ctx.fillText(v,xx+30,yy+37);}}
+            }
+            function swipeEnd(e){var t=e.changedTouches?e.changedTouches[0]:e;var dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3));}
+            function down(e){var t=e.touches?e.touches[0]:e;sx=t.clientX;sy=t.clientY;}
+            canvas.addEventListener('touchstart',down,{passive:true});canvas.addEventListener('touchend',swipeEnd,false);
+            canvas.addEventListener('mousedown',down);canvas.addEventListener('mouseup',swipeEnd);
+            var kh=function(e){var m={ArrowRight:0,ArrowLeft:1,ArrowDown:2,ArrowUp:3};if(m[e.key]!==undefined){e.preventDefault();move(m[e.key]);}};
+            window.addEventListener('keydown',kh);
+            controlsArea.innerHTML='<div class="card-sub">Vuốt lên, xuống, trái, phải để ghép hai ô cùng số. Ghép đến 2048 nhé!</div>';
+            reset();setHUD(0,best,'GOAL','2048');
+            this.destroy=function(){canvas.removeEventListener('touchstart',down);canvas.removeEventListener('touchend',swipeEnd);canvas.removeEventListener('mousedown',down);canvas.removeEventListener('mouseup',swipeEnd);window.removeEventListener('keydown',kh);};
+        }
+    };
+
+    /* -------- 13. STAR CATCH -------- */
+    GAMES.catch = {
+        start:function(){
+            var W=280,H=300,stars=[],basket={x:120},score=0,best=loadScore('catch'),frame=0,dead=false;
+            setCanvasSize(W,H);
+            function pos(e){var r=canvas.getBoundingClientRect(),t=e.touches?e.touches[0]:e;basket.x=Math.max(0,Math.min(W-46,(t.clientX-r.left)*W/r.width-23));}
+            function draw(){ctx.fillStyle='#08152c';ctx.fillRect(0,0,W,H);ctx.fillStyle='#facc15';ctx.font='13px Arial';ctx.textAlign='center';ctx.fillText('HỨNG SAO - 30 GIÂY',W/2,18);
+                ctx.fillStyle='#38bdf8';ctx.fillRect(basket.x,264,46,12);ctx.fillStyle='#bae6fd';ctx.fillRect(basket.x+5,260,36,5);
+                for(var i=0;i<stars.length;i++){ctx.fillStyle='#fde047';ctx.font='22px Arial';ctx.fillText('★',stars[i].x,stars[i].y);}
+            }
+            function step(){if(dead)return;frame++;if(frame%26===0)stars.push({x:8+Math.random()*(W-16),y:-10,v:1.8+Math.random()*1.3});
+                for(var i=stars.length-1;i>=0;i--){stars[i].y+=stars[i].v;if(stars[i].y>255&&stars[i].y<280&&stars[i].x>basket.x-5&&stars[i].x<basket.x+51){stars.splice(i,1);score++;setHUD(score,best,'TIME',Math.max(0,30-Math.floor(frame/60))+'s');SFX.eat();}else if(stars[i].y>H)stars.splice(i,1);}
+                if(frame>=1800){dead=true;if(score>best){best=score;saveScore('catch',best);}showGameOver('catch',score);return;}draw();}
+            var down=function(e){e.preventDefault();pos(e);},move=function(e){e.preventDefault();pos(e);};
+            canvas.addEventListener('touchstart',down,{passive:false});canvas.addEventListener('touchmove',move,{passive:false});canvas.addEventListener('mousedown',down);canvas.addEventListener('mousemove',function(e){if(e.buttons)pos(e);});
+            controlsArea.innerHTML='<div class="card-sub">Kéo ngón tay sang trái/phải để di chuyển khay, hứng càng nhiều sao càng tốt.</div>';
+            setHUD(0,best,'TIME','30s');draw();loopTimer=setInterval(step,1000/60);
+            this.destroy=function(){canvas.removeEventListener('touchstart',down);canvas.removeEventListener('touchmove',move);canvas.removeEventListener('mousedown',down);};
+        }
+    };
+
+
+    /* -------- 12. SPACE IMPACT -------- */
+    GAMES.space = {
+        start:function(){
+            var W=280,H=320,ship=120,bullets=[],foes=[],score=0,best=loadScore('space'),frame=0,dead=false,move=0;
+            setCanvasSize(W,H);
+            function shoot(){bullets.push({x:ship+14,y:250});}
+            function draw(){
+                ctx.fillStyle='#050b20';ctx.fillRect(0,0,W,H);
+                for(var i=0;i<35;i++){ctx.fillStyle='#8bbcff';ctx.fillRect((i*71)%W,(i*43+frame*1.4)%H,2,2);}
+                ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(ship+14,244);ctx.lineTo(ship,270);ctx.lineTo(ship+28,270);ctx.closePath();ctx.fill();
+                ctx.fillStyle='#fde047';for(i=0;i<bullets.length;i++)ctx.fillRect(bullets[i].x,bullets[i].y,3,9);
+                ctx.fillStyle='#fb7185';for(i=0;i<foes.length;i++){ctx.fillRect(foes[i].x,foes[i].y,20,16);ctx.fillRect(foes[i].x+5,foes[i].y-4,10,4);}
+            }
+            function step(){if(dead)return;frame++;ship=Math.max(0,Math.min(W-28,ship+move*3.8));if(frame%38===0)shoot();if(frame%52===0)foes.push({x:Math.random()*(W-22),y:-20});
+                for(var i=bullets.length-1;i>=0;i--){bullets[i].y-=6;if(bullets[i].y<0)bullets.splice(i,1);}
+                for(i=foes.length-1;i>=0;i--){foes[i].y+=2.1+Math.min(2,score/200);if(foes[i].y>250){dead=true;showGameOver('space',score);return;}
+                    for(var j=bullets.length-1;j>=0;j--)if(bullets[j].x>foes[i].x-2&&bullets[j].x<foes[i].x+22&&bullets[j].y<foes[i].y+18&&bullets[j].y>foes[i].y-8){foes.splice(i,1);bullets.splice(j,1);score+=10;if(score>best){best=score;saveScore('space',best);}setHUD(score,best,'SHIP','READY');break;}}
+                draw();}
+            controlsArea.innerHTML='<div class="ctrl-row"><button class="ctrl-btn" id="sp-left">◀</button><button class="ctrl-btn" id="sp-fire">FIRE</button><button class="ctrl-btn" id="sp-right">▶</button></div>';
+            bindCtrl(document.getElementById('sp-left'),function(){move=-1;},function(){move=0;});bindCtrl(document.getElementById('sp-right'),function(){move=1;},function(){move=0;});bindCtrl(document.getElementById('sp-fire'),shoot);
+            canvas.addEventListener('touchstart',function(e){var r=canvas.getBoundingClientRect(),t=e.touches[0];ship=Math.max(0,Math.min(W-28,(t.clientX-r.left)*W/r.width-14));shoot();},{passive:true});
+            setHUD(0,best,'SHIP','READY');draw();loopTimer=setInterval(step,16);
+        }
+    };
+
+    /* -------- 13. ROAD FIGHTER -------- */
+    GAMES.racer = {
+        start:function(){
+            var W=280,H=320,car=120,cars=[],score=0,best=loadScore('racer'),frame=0,dead=false;
+            setCanvasSize(W,H);
+            function steer(e){var r=canvas.getBoundingClientRect(),t=e.touches?e.touches[0]:e;car=Math.max(54,Math.min(194,(t.clientX-r.left)*W/r.width-14));}
+            function draw(){ctx.fillStyle='#166534';ctx.fillRect(0,0,W,H);ctx.fillStyle='#343a40';ctx.fillRect(42,0,196,H);ctx.fillStyle='#f8fafc';for(var y=(frame*5)%38-38;y<H;y+=38){ctx.fillRect(135,y,5,20);}
+                ctx.fillStyle='#38bdf8';ctx.fillRect(car,254,28,46);ctx.fillStyle='#bae6fd';ctx.fillRect(car+5,260,18,12);
+                for(var i=0;i<cars.length;i++){ctx.fillStyle=cars[i].c;ctx.fillRect(cars[i].x,cars[i].y,28,42);ctx.fillStyle='#222';ctx.fillRect(cars[i].x+4,cars[i].y+5,20,10);}}
+            function step(){if(dead)return;frame++;if(frame%42===0)cars.push({x:55+Math.random()*140,y:-48,c:['#ef4444','#facc15','#c084fc'][Math.random()*3|0]});
+                for(var i=cars.length-1;i>=0;i--){cars[i].y+=3.2+Math.min(3,score/250);if(cars[i].y>H){cars.splice(i,1);score++;if(score>best){best=score;saveScore('racer',best);}setHUD(score,best,'CAR','GO!');}else if(cars[i].y+38>254&&cars[i].y<300&&Math.abs(cars[i].x-car)<25){dead=true;showGameOver('racer',score);return;}}draw();}
+            canvas.addEventListener('touchstart',steer,{passive:true});canvas.addEventListener('touchmove',steer,{passive:true});canvas.addEventListener('mousemove',function(e){if(e.buttons)steer(e);});
+            controlsArea.innerHTML='<div class="card-sub">Kéo xe sang trái/phải để né xe khác.</div>';
+            setHUD(0,best,'CAR','GO!');draw();loopTimer=setInterval(step,16);
+            this.destroy=function(){canvas.removeEventListener('touchstart',steer);canvas.removeEventListener('touchmove',steer);};
+        }
+    };
+
+    /* -------- 14. MINESWEEPER -------- */
+    GAMES.mines = {
+        start:function(){
+            var N=8,C=34,off=4,board=[],shown=[],flags=[],flagMode=false,over=false,score=0,best=loadScore('mines');
+            setCanvasSize(280,300);
+            for(var y=0;y<N;y++){board[y]=[];shown[y]=[];flags[y]=[];for(var x=0;x<N;x++){board[y][x]=0;shown[y][x]=false;flags[y][x]=false;}}
+            var placed=0;while(placed<10){var ry=Math.random()*N|0,rx=Math.random()*N|0;if(!board[ry][rx]){board[ry][rx]=-1;placed++;}}
+            for(y=0;y<N;y++)for(x=0;x<N;x++)if(board[y][x]!==-1){var c=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var yy=y+dy,xx=x+dx;if(yy>=0&&yy<N&&xx>=0&&xx<N&&board[yy][xx]===-1)c++;}board[y][x]=c;}
+            function reveal(y,x){if(y<0||y>=N||x<0||x>=N||shown[y][x]||flags[y][x])return;shown[y][x]=true;if(board[y][x]===-1){over=true;draw();showGameOver('mines',score);return;}score++;if(score>best){best=score;saveScore('mines',best);}if(board[y][x]===0)for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if(dx||dy)reveal(y+dy,x+dx);setHUD(score,best,'MINES','10');}
+            function draw(){ctx.fillStyle='#172554';ctx.fillRect(0,0,280,300);for(var yy=0;yy<N;yy++)for(var xx=0;xx<N;xx++){var px=off+xx*C,py=off+yy*C;ctx.fillStyle=shown[yy][xx]?'#dbeafe':'#64748b';ctx.fillRect(px,py,C-2,C-2);if(shown[yy][xx]){if(board[yy][xx]===-1){ctx.fillStyle='#ef4444';ctx.font='22px Arial';ctx.fillText('✹',px+8,py+25);}else if(board[yy][xx]){ctx.fillStyle=['','#2563eb','#16a34a','#dc2626','#7c3aed','#b45309'][board[yy][xx]]||'#111827';ctx.font='bold 19px Arial';ctx.fillText(board[yy][xx],px+11,py+24);}}else if(flags[yy][xx]){ctx.fillStyle='#facc15';ctx.font='20px Arial';ctx.fillText('⚑',px+7,py+24);}}}
+            function tap(e){if(over)return;var r=canvas.getBoundingClientRect(),t=e.changedTouches?e.changedTouches[0]:e,x=Math.floor(((t.clientX-r.left)*280/r.width-off)/C),y=Math.floor(((t.clientY-r.top)*300/r.height-off)/C);if(x<0||x>=N||y<0||y>=N)return;if(flagMode)flags[y][x]=!flags[y][x];else reveal(y,x);draw();}
+            canvas.addEventListener('click',tap);
+            controlsArea.innerHTML='<button class="ctrl-btn" id="mine-flag">⚑ BẬT/TẮT ĐÁNH DẤU</button><div class="card-sub">Chạm ô để mở. Tránh mìn; bật đánh dấu để cắm cờ vào ô nghi có mìn.</div>';
+            bindCtrl(document.getElementById('mine-flag'),function(){flagMode=!flagMode;document.getElementById('mine-flag').style.background=flagMode?'#854d0e':'';});
+            setHUD(0,best,'MINES','10');draw();
+            this.destroy=function(){canvas.removeEventListener('click',tap);};
+        }
+    };
+
+    /* -------- 15. TIC TAC TOE -------- */
+    GAMES.ttt = {
+        start:function(){
+            var W=280,H=280,grid=[0,0,0,0,0,0,0,0,0],turn=1,over=false,score=0,best=loadScore('ttt');
+            setCanvasSize(W,H);
+            function winner(){var lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<lines.length;i++){var a=lines[i];if(grid[a[0]]&&grid[a[0]]===grid[a[1]]&&grid[a[1]]===grid[a[2]])return grid[a[0]];}return grid.indexOf(0)<0?2:0;}
+            function finish(){var w=winner();if(w){over=true;if(w===1){score++;if(score>best){best=score;saveScore('ttt',best);}}setHUD(score,best,'RESULT',w===1?'WIN':(w===2?'DRAW':'LOSE'));showGameOver('ttt',score,w===1?'YOU WIN':(w===2?'DRAW':'GAME OVER'));}}
+            function ai(){var empty=[];for(var i=0;i<9;i++)if(!grid[i])empty.push(i);if(!empty.length)return;var pick=empty[Math.random()*empty.length|0];grid[pick]=2;draw();finish();}
+            function draw(){ctx.fillStyle='#101827';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;for(var i=1;i<3;i++){ctx.beginPath();ctx.moveTo(i*W/3,10);ctx.lineTo(i*W/3,H-10);ctx.moveTo(10,i*H/3);ctx.lineTo(W-10,i*H/3);ctx.stroke();}
+                for(i=0;i<9;i++)if(grid[i]){var x=(i%3)*W/3+W/6,y=Math.floor(i/3)*H/3+H/6;ctx.fillStyle=grid[i]===1?'#38bdf8':'#fb7185';ctx.font='bold 54px Arial';ctx.textAlign='center';ctx.fillText(grid[i]===1?'X':'O',x,y+18);}}
+            function tap(e){if(over||turn!==1)return;var r=canvas.getBoundingClientRect(),t=e.changedTouches?e.changedTouches[0]:e,x=Math.floor((t.clientX-r.left)*3/r.width),y=Math.floor((t.clientY-r.top)*3/r.height),i=y*3+x;if(i<0||i>8||grid[i])return;grid[i]=1;draw();if(winner()){finish();return;}turn=2;setTimeout(function(){if(!over){ai();turn=1;}},220);}
+            canvas.addEventListener('click',tap);
+            controlsArea.innerHTML='<div class="card-sub">Bạn là X. Chạm vào ô trống để đi; máy sẽ đánh O.</div>';
+            setHUD(0,best,'YOU','X');draw();
+            this.destroy=function(){canvas.removeEventListener('click',tap);};
+        }
+    };
+
+
+    /* -------- 17. PAC-MAN -------- */
+    GAMES.pacman={start:function(){
+        var W=280,H=320,cell=20,px=1,py=1,dir=[0,0],dots=[],ghosts=[{x:11,y:1},{x:11,y:13}],score=0,best=loadScore('pacman'),tick=0,dead=false;
+        var map=['##############','#............#','#.####.####..#','#......#.....#','####.#.#.#####','#....#.#.....#','#.###...###..#','#............#','#.##.#####.#.#','#....#.......#','#.##.#.###.#.#','#............#','##############','##############'];
+        setCanvasSize(W,H);for(var y=0;y<map.length;y++)for(var x=0;x<14;x++)if(map[y][x]==='.')dots.push(x+','+y);
+        function wall(x,y){return !map[y]||map[y][x]==='#';}function draw(){ctx.fillStyle='#050b22';ctx.fillRect(0,0,W,H);for(var y=0;y<map.length;y++)for(var x=0;x<14;x++)if(map[y][x]==='#'){ctx.fillStyle='#1d4ed8';ctx.fillRect(x*20,y*20,19,19);}for(var i=0;i<dots.length;i++){var a=dots[i].split(',');ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc((+a[0]+.5)*20,(+a[1]+.5)*20,2.5,0,7);ctx.fill();}ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(px*20+10,py*20+10,8,0,7);ctx.fill();for(i=0;i<ghosts.length;i++){ctx.fillStyle=i?'#f472b6':'#f87171';ctx.fillRect(ghosts[i].x*20+3,ghosts[i].y*20+3,14,14);}}
+        function step(){if(dead)return;tick++;if(tick%7===0){var nx=px+dir[0],ny=py+dir[1];if(!wall(nx,ny)){px=nx;py=ny;}var di=dots.indexOf(px+','+py);if(di>=0){dots.splice(di,1);score+=10;setHUD(score,best,'DOTS',dots.length);if(score>best){best=score;saveScore('pacman',best);}SFX.eat();}for(var i=0;i<ghosts.length;i++){var g=ghosts[i],opts=[[1,0],[-1,0],[0,1],[0,-1]],o=opts[Math.random()*4|0];if(!wall(g.x+o[0],g.y+o[1])){g.x+=o[0];g.y+=o[1];}if(g.x===px&&g.y===py){dead=true;showGameOver('pacman',score);return;}}if(!dots.length){dead=true;showGameOver('pacman',score,'YOU WIN!');return;}}draw();}
+        function key(e){var k=e.key;if(k==='ArrowLeft')dir=[-1,0];if(k==='ArrowRight')dir=[1,0];if(k==='ArrowUp')dir=[0,-1];if(k==='ArrowDown')dir=[0,1];}document.addEventListener('keydown',key);controlsArea.innerHTML='<div class="ctrl-row"><button class="ctrl-btn" id="pm-up">▲</button></div><div class="ctrl-row"><button class="ctrl-btn" id="pm-left">◀</button><button class="ctrl-btn" id="pm-down">▼</button><button class="ctrl-btn" id="pm-right">▶</button></div>';
+        [['pm-up',[0,-1]],['pm-down',[0,1]],['pm-left',[-1,0]],['pm-right',[1,0]]].forEach(function(v){bindCtrl(document.getElementById(v[0]),function(){dir=v[1];});});setHUD(0,best,'DOTS',dots.length);draw();loopTimer=setInterval(step,45);this.destroy=function(){document.removeEventListener('keydown',key);};
+    }};
+
+
+    /* -------- 19. DOODLE JUMP -------- */
+    GAMES.doodle={start:function(){var W=280,H=320,x=130,y=230,vy=-6,plats=[],score=0,best=loadScore('doodle'),dead=false,move=0;setCanvasSize(W,H);for(var i=0;i<8;i++)plats.push({x:Math.random()*230,y:280-i*42});function draw(){ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#4ade80';for(var i=0;i<plats.length;i++)ctx.fillRect(plats[i].x,plats[i].y,48,7);ctx.fillStyle='#facc15';ctx.fillRect(x,y,22,24);ctx.fillStyle='#fff';ctx.fillRect(x+14,y+5,3,3);}function steer(e){var t=e.touches?e.touches[0]:e,r=canvas.getBoundingClientRect();x=Math.max(0,Math.min(W-22,(t.clientX-r.left)*W/r.width-11));}function step(){if(dead)return;y+=vy;vy+=.22;x+=move*3;if(x<0)x=W-22;if(x>W-22)x=0;if(vy>0)for(var i=0;i<plats.length;i++)if(x+20>plats[i].x&&x<plats[i].x+48&&y+24>=plats[i].y&&y+24<plats[i].y+10){vy=-6.5;SFX.jump();}if(y<130){var d=130-y;y=130;for(i=0;i<plats.length;i++)plats[i].y+=d;score+=Math.floor(d);for(i=0;i<plats.length;i++)if(plats[i].y>H)plats[i]={x:Math.random()*230,y:0};if(score>best){best=score;saveScore('doodle',best);}setHUD(score,best,'HEIGHT','↑');}if(y>H){dead=true;showGameOver('doodle',score);}draw();}canvas.addEventListener('touchstart',steer,{passive:true});canvas.addEventListener('touchmove',steer,{passive:true});canvas.addEventListener('mousemove',function(e){if(e.buttons)steer(e);});controlsArea.innerHTML='<div class="card-sub">Giữ và kéo sang trái/phải để điều khiển nhân vật.</div>';setHUD(0,best,'HEIGHT','↑');draw();loopTimer=setInterval(step,20);this.destroy=function(){canvas.removeEventListener('touchstart',steer);canvas.removeEventListener('touchmove',steer);};}};
+
+
+    /* ============================
+     * INITIALIZE APP
+     * ============================ */
+    SFX.initUI();
+    refreshMenuBests();
+})();
+</script>
+</body>
+</html>
